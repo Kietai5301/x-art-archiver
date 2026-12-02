@@ -1,6 +1,8 @@
 # X Art Archiver
 
-在 Windows 或 Linux 上本地归档 X（Twitter）画师发布的图片与视频。可以通过命令行管理账号、追踪画师、抓取媒体，也可以用浏览器查看图库和管理抓取任务。
+在 Windows 或 Linux 上本地归档 X（Twitter）画师发布的图片与视频。**实时抓取以 X List 的最新时间线为主要来源**。项目用 `twscrape` 轮询一个或多个 List，从同一条时间线跟踪多位画师，按账号 ID 匹配已启用的追踪对象，并下载时间窗口内的新媒体。
+
+**账号是否为画师需要人工判断。** 可以从某个 X 账号的关注列表导入候选，候选评分只用于排序和筛选。请查看候选账号的主页和近期作品，再决定是否采纳。
 
 ## 安装
 
@@ -56,7 +58,13 @@ npm.cmd --prefix web run dev
 npm --prefix web run dev
 ```
 
-打开 [Web 管理界面](http://127.0.0.1:5173)，用刚设置的密码登录。前端通过本机的 8010 端口访问后端。在「账号」中添加有权使用的 X 账号并点击「同步 twscrape」，然后在「画师」中添加目标账号。可以在「图库」中查看下载结果。
+打开 [Web 管理界面](http://127.0.0.1:5173)，用刚设置的密码登录。前端通过本机的 8010 端口访问后端。在「账号」中添加有权使用的 X 账号并点击「同步 twscrape」。可以在「图库」中查看下载结果。
+
+## 用 X List 抓取时间线
+
+1. 在 X 上准备一个用于追踪的 List。在 `.env` 中填写 `REALTIME_LIST_ID`，值为 List 链接中 `/i/lists/` 后的数字。若要轮询多个 List，用逗号分隔填写 `REALTIME_LIST_IDS`。如果后端已经启动，改完配置后重启后端。
+2. 在「画师」中添加已确认的目标账号，并把它们加入对应的 X List。也可以在「候选画师」中导入关注列表。人工确认账号是画师后，提交加入 List，并在确认 X 上已加入后点击「人工确认已在 List」。需要单独抓取的账号可以选择「采纳为个人抓取」。
+3. 按下方的[命令行说明](#使用命令行)运行 `x-art-archiver realtime-list run-once` 扫描一次，或运行 `x-art-archiver realtime-list watch` 持续轮询。
 
 ## 使用命令行
 
@@ -84,7 +92,7 @@ x-art-archiver fetch example_artist --limit 30
 | 重试下载失败项 | `x-art-archiver retry-failed --limit 30` |
 | 备份应用数据库 | `x-art-archiver db backup` |
 
-在 `.env` 中设置 `REALTIME_LIST_ID` 后即可使用 List 命令。List ID 是 X List 链接中 `/i/lists/` 后的数字。配置多个 List 时，用逗号分隔填写 `REALTIME_LIST_IDS`。本地数据库和媒体分别保存在 `accounts.db`、`data/app.db` 和 `data/downloads/`。更多配置见 [配置示例](.env.example)。
+默认账号池保存在 `accounts.db`，应用数据库保存在 `data/app.db`，媒体保存在 `data/downloads/`。更多配置见 [配置示例](.env.example)。
 
 ## 版本与升级
 
